@@ -1,0 +1,311 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   DropRoom 4-Theme Design System
+   1. sky     — Sky Breeze (Light, inspired by clean Sky Blue + Frosted White)
+   2. emerald — Emerald Mint (Light Green, fresh & clean)
+   3. cyber   — Cyber Dark (Deep Midnight Navy + Indigo/Cyan Glass)
+   4. forest  — Forest Night (Deep Emerald Dark + Teal Glass)
+   ============================================================================ */
+
+:root,
+[data-theme="sky"] {
+  --bg-page: linear-gradient(160deg, #0284c7 0%, #0ea5e9 34%, #7dd3fc 72%, #e0f2fe 100%);
+  --bg-fallback: #0ea5e9;
+  --hero-text: #ffffff;
+  --hero-subtext: rgba(255, 255, 255, 0.92);
+  --surface-panel: rgba(255, 255, 255, 0.93);
+  --surface-nested: rgba(240, 249, 255, 0.92);
+  --surface-input: #ffffff;
+  --surface-control: rgba(255, 255, 255, 0.88);
+  --surface-hover: rgba(14, 165, 233, 0.12);
+  --border-panel: rgba(255, 255, 255, 0.85);
+  --border-subtle: rgba(14, 165, 233, 0.24);
+  --border-input: rgba(14, 165, 233, 0.32);
+  --shadow-panel: 0 18px 44px -14px rgba(3, 105, 161, 0.24), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent-from: #0284c7;
+  --accent-to: #0ea5e9;
+  --accent-text: #0284c7;
+  --accent-soft-bg: rgba(14, 165, 233, 0.12);
+  --accent-soft-border: rgba(14, 165, 233, 0.28);
+  --accent-shadow: rgba(2, 132, 199, 0.35);
+  --secondary-from: #059669;
+  --secondary-to: #10b981;
+  --secondary-shadow: rgba(16, 185, 129, 0.3);
+  --badge-emerald-bg: rgba(16, 185, 129, 0.14);
+  --badge-emerald-text: #047857;
+  --badge-emerald-border: rgba(16, 185, 129, 0.35);
+  --badge-amber-bg: rgba(245, 158, 11, 0.15);
+  --badge-amber-text: #b45309;
+  --badge-amber-border: rgba(245, 158, 11, 0.4);
+  --wordmark-second: linear-gradient(90deg, #e0f2fe 0%, #ffffff 100%);
+  --wordmark-panel-second: linear-gradient(90deg, #0284c7 0%, #0ea5e9 100%);
+  --scrollbar-track: #e0f2fe;
+  --scrollbar-thumb: rgba(2, 132, 199, 0.4);
+}
+
+[data-theme="emerald"] {
+  --bg-page: linear-gradient(160deg, #047857 0%, #10b981 36%, #6ee7b7 74%, #ecfdf5 100%);
+  --bg-fallback: #10b981;
+  --hero-text: #ffffff;
+  --hero-subtext: rgba(255, 255, 255, 0.92);
+  --surface-panel: rgba(255, 255, 255, 0.94);
+  --surface-nested: rgba(236, 253, 245, 0.92);
+  --surface-input: #ffffff;
+  --surface-control: rgba(255, 255, 255, 0.88);
+  --surface-hover: rgba(16, 185, 129, 0.12);
+  --border-panel: rgba(255, 255, 255, 0.85);
+  --border-subtle: rgba(16, 185, 129, 0.25);
+  --border-input: rgba(16, 185, 129, 0.34);
+  --shadow-panel: 0 18px 44px -14px rgba(4, 120, 87, 0.24), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --text-primary: #064e3b;
+  --text-secondary: #1e293b;
+  --text-muted: #475569;
+  --accent-from: #059669;
+  --accent-to: #14b8a6;
+  --accent-text: #047857;
+  --accent-soft-bg: rgba(16, 185, 129, 0.12);
+  --accent-soft-border: rgba(16, 185, 129, 0.3);
+  --accent-shadow: rgba(5, 150, 105, 0.35);
+  --secondary-from: #0284c7;
+  --secondary-to: #06b6d4;
+  --secondary-shadow: rgba(2, 132, 199, 0.3);
+  --badge-emerald-bg: rgba(16, 185, 129, 0.14);
+  --badge-emerald-text: #047857;
+  --badge-emerald-border: rgba(16, 185, 129, 0.38);
+  --badge-amber-bg: rgba(245, 158, 11, 0.15);
+  --badge-amber-text: #b45309;
+  --badge-amber-border: rgba(245, 158, 11, 0.42);
+  --wordmark-second: linear-gradient(90deg, #d1fae5 0%, #ffffff 100%);
+  --wordmark-panel-second: linear-gradient(90deg, #059669 0%, #0d9488 100%);
+  --scrollbar-track: #ecfdf5;
+  --scrollbar-thumb: rgba(5, 150, 105, 0.4);
+}
+
+[data-theme="cyber"] {
+  --bg-page: radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 88% 88%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
+    #070913;
+  --bg-fallback: #070913;
+  --hero-text: #ffffff;
+  --hero-subtext: #cbd5e1;
+  --surface-panel: rgba(28, 34, 62, 0.86);
+  --surface-nested: rgba(13, 17, 36, 0.72);
+  --surface-input: rgba(9, 13, 28, 0.9);
+  --surface-control: rgba(18, 23, 43, 0.9);
+  --surface-hover: rgba(99, 102, 241, 0.16);
+  --border-panel: rgba(99, 102, 241, 0.35);
+  --border-subtle: rgba(99, 102, 241, 0.24);
+  --border-input: rgba(99, 102, 241, 0.34);
+  --shadow-panel: 0 14px 40px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-from: #6366f1;
+  --accent-to: #06b6d4;
+  --accent-text: #38bdf8;
+  --accent-soft-bg: rgba(99, 102, 241, 0.2);
+  --accent-soft-border: rgba(99, 102, 241, 0.38);
+  --accent-shadow: rgba(99, 102, 241, 0.42);
+  --secondary-from: #10b981;
+  --secondary-to: #0d9488;
+  --secondary-shadow: rgba(16, 185, 129, 0.35);
+  --badge-emerald-bg: rgba(16, 185, 129, 0.18);
+  --badge-emerald-text: #6ee7b7;
+  --badge-emerald-border: rgba(16, 185, 129, 0.42);
+  --badge-amber-bg: rgba(245, 158, 11, 0.18);
+  --badge-amber-text: #fcd34d;
+  --badge-amber-border: rgba(245, 158, 11, 0.42);
+  --wordmark-second: linear-gradient(90deg, #818cf8 0%, #22d3ee 100%);
+  --wordmark-panel-second: linear-gradient(90deg, #818cf8 0%, #22d3ee 100%);
+  --scrollbar-track: #070913;
+  --scrollbar-thumb: rgba(99, 102, 241, 0.42);
+}
+
+[data-theme="forest"] {
+  --bg-page: radial-gradient(circle at 14% 12%, rgba(16, 185, 129, 0.2) 0%, transparent 46%),
+    radial-gradient(circle at 86% 86%, rgba(20, 184, 166, 0.14) 0%, transparent 46%),
+    #04110e;
+  --bg-fallback: #04110e;
+  --hero-text: #ecfdf5;
+  --hero-subtext: #a7f3d0;
+  --surface-panel: rgba(11, 35, 29, 0.88);
+  --surface-nested: rgba(6, 22, 18, 0.76);
+  --surface-input: rgba(4, 16, 13, 0.92);
+  --surface-control: rgba(9, 28, 23, 0.92);
+  --surface-hover: rgba(16, 185, 129, 0.16);
+  --border-panel: rgba(16, 185, 129, 0.34);
+  --border-subtle: rgba(16, 185, 129, 0.24);
+  --border-input: rgba(16, 185, 129, 0.34);
+  --shadow-panel: 0 14px 40px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --text-primary: #ecfdf5;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-from: #10b981;
+  --accent-to: #06b6d4;
+  --accent-text: #34d399;
+  --accent-soft-bg: rgba(16, 185, 129, 0.18);
+  --accent-soft-border: rgba(16, 185, 129, 0.36);
+  --accent-shadow: rgba(16, 185, 129, 0.4);
+  --secondary-from: #0284c7;
+  --secondary-to: #0ea5e9;
+  --secondary-shadow: rgba(14, 165, 233, 0.34);
+  --badge-emerald-bg: rgba(16, 185, 129, 0.18);
+  --badge-emerald-text: #6ee7b7;
+  --badge-emerald-border: rgba(16, 185, 129, 0.42);
+  --badge-amber-bg: rgba(245, 158, 11, 0.18);
+  --badge-amber-text: #fcd34d;
+  --badge-amber-border: rgba(245, 158, 11, 0.42);
+  --wordmark-second: linear-gradient(90deg, #34d399 0%, #22d3ee 100%);
+  --wordmark-panel-second: linear-gradient(90deg, #34d399 0%, #22d3ee 100%);
+  --scrollbar-track: #04110e;
+  --scrollbar-thumb: rgba(16, 185, 129, 0.42);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-fallback);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image: var(--bg-page);
+    background-attachment: fixed;
+    transition: background 0.3s ease, color 0.25s ease;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    background: var(--surface-panel);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 20px;
+    border: 1px solid var(--border-panel);
+    box-shadow: var(--shadow-panel);
+    color: var(--text-primary);
+  }
+
+  .glass-panel-nested {
+    background: var(--surface-nested);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .theme-input {
+    background: var(--surface-input);
+    border: 1px solid var(--border-input);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .theme-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .theme-input:focus {
+    outline: none;
+    border-color: var(--accent-from);
+    box-shadow: 0 0 0 3px var(--accent-soft-bg);
+  }
+
+  .theme-control-pill {
+    background: var(--surface-control);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .theme-soft-btn {
+    background: var(--accent-soft-bg);
+    border: 1px solid var(--accent-soft-border);
+    color: var(--accent-text);
+    transition: all 0.2s ease;
+  }
+
+  .theme-soft-btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+    background: var(--surface-hover);
+  }
+
+  .btn-primary-gradient {
+    background: linear-gradient(135deg, var(--accent-from) 0%, var(--accent-to) 100%);
+    box-shadow: 0 10px 24px -6px var(--accent-shadow);
+    color: #ffffff;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary-gradient:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary-gradient:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .btn-emerald-gradient {
+    background: linear-gradient(135deg, var(--secondary-from) 0%, var(--secondary-to) 100%);
+    box-shadow: 0 10px 24px -6px var(--secondary-shadow);
+    color: #ffffff;
+    transition: all 0.2s ease;
+  }
+
+  .btn-emerald-gradient:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+
+  .badge-emerald {
+    background: var(--badge-emerald-bg);
+    color: var(--badge-emerald-text);
+    border: 1px solid var(--badge-emerald-border);
+  }
+
+  .badge-amber {
+    background: var(--badge-amber-bg);
+    color: var(--badge-amber-text);
+    border: 1px solid var(--badge-amber-border);
+  }
+
+  .text-theme-primary {
+    color: var(--text-primary);
+  }
+
+  .text-theme-secondary {
+    color: var(--text-secondary);
+  }
+
+  .text-theme-muted {
+    color: var(--text-muted);
+  }
+
+  .text-theme-accent {
+    color: var(--accent-text);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
