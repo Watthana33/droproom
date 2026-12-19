@@ -32,7 +32,7 @@ export function getStorageMode(): "google-drive" | "local" {
   return isGoogleDriveConfigured() ? "google-drive" : "local";
 }
 
-function createDriveClient(): drive_v3.Drive {
+function createAuthClient() {
   if (hasOAuth2Config()) {
     const oauth2Client = new google.auth.OAuth2(
       process.env.GOOGLE_CLIENT_ID,
@@ -41,19 +41,107 @@ function createDriveClient(): drive_v3.Drive {
     oauth2Client.setCredentials({
       refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
     });
-    return google.drive({ version: "v3", auth: oauth2Client });
+    return oauth2Client;
   }
 
   const privateKey = (process.env.GOOGLE_PRIVATE_KEY || "").replace(
     /\\n/g,
     "\n"
   );
-  const auth = new google.auth.JWT({
+  return new google.auth.JWT({
     email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
     key: privateKey,
     scopes: ["https://www.googleapis.com/auth/drive"],
   });
-  return google.drive({ version: "v3", auth });
+}
+
+function createDriveClient(): drive_v3.Drive {
+  return google.drive({ version: "v3", auth: createAuthClient() });
+}
+
+export interface ResumableUploadInitInput {
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  roomCode: string;
+  origin?: string | null;
+}
+
+export interface ResumableUploadInitResult {
+  uploadUrl: string;
+  storageProvider: "google-drive";
+}
+
+/**
+ * Initiates a Google Drive Resumable Upload session on the server.
+ * Passing the browser's `Origin` header instructs Google Drive to include CORS headers
+ * so the browser can PUT files up to 50MB directly to Google Drive, bypassing Vercel's 4.5MB body limit.
+ */
+export async function createResumableDriveUpload(
+  input: ResumableUploadInitInput
+): Promise<ResumableUploadInitResult> {
+  const { fileName, mimeType, fileSize, roomCode, origin } = input;
+  const auth = createAuthClient();
+  const drive = google.drive({ version: "v3", auth });
+  const rootFolderId = process.env.GOOGLE_DRIVE_FOLDER_ID!;
+  const targetFolderId = await getOrCreateRoomFolder(
+    drive,
+    rootFolderId,
+    roomCode
+  );
+
+  const tokenRes = await auth.getAccessToken();
+  const accessToken =
+    typeof tokenRes === "string" ? tokenRes : tokenRes?.token;
+
+  if (!accessToken) {
+    throw new Error("Failed to obtain Google Drive access token");
+  }
+
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${accessToken}`,
+    "Content-Type": "application/json; charset=UTF-8",
+    "X-Upload-Content-Type": mimeType || "application/octet-stream",
+    "X-Upload-Content-Length": String(fileSize),
+  };
+
+  if (origin) {
+    headers["Origin"] = origin;
+  }
+
+  const res = await fetch(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,size,mimeType",
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        name: fileName,
+        parents: [targetFolderId],
+        description: `DropRoom | Room: ${roomCode} | Uploaded: ${new Date().toISOString()}`,
+        appProperties: {
+          roomCode,
+          source: "droproom",
+        },
+      }),
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(
+      `Google Drive resumable init failed (${res.status}): ${errText}`
+    );
+  }
+
+  const uploadUrl = res.headers.get("location");
+  if (!uploadUrl) {
+    throw new Error("Google Drive did not return a resumable upload URL");
+  }
+
+  return {
+    uploadUrl,
+    storageProvider: "google-drive",
+  };
 }
 
 async function getOrCreateRoomFolder(

@@ -65,6 +65,7 @@ export function RoomClient({ roomCode }: RoomClientProps) {
   // File upload state
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgressText, setUploadProgressText] = useState("");
+  const [uploadPercent, setUploadPercent] = useState<number>(0);
   const [isDraggingCard, setIsDraggingCard] = useState(false);
   const [isDraggingWindow, setIsDraggingWindow] = useState(false);
   const [errorToast, setErrorToast] = useState<string | null>(null);
@@ -137,6 +138,56 @@ export function RoomClient({ roomCode }: RoomClientProps) {
     };
   }, [fetchItems]);
 
+  const uploadSingleFileDirect = useCallback(
+    (
+      uploadUrl: string,
+      file: File,
+      onProgress: (percent: number) => void
+    ): Promise<{ id: string }> => {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", uploadUrl, true);
+        xhr.setRequestHeader(
+          "Content-Type",
+          file.type || "application/octet-stream"
+        );
+
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && event.total > 0) {
+            onProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const parsed = JSON.parse(xhr.responseText) as { id?: string };
+              if (parsed.id) {
+                onProgress(100);
+                resolve({ id: parsed.id });
+                return;
+              }
+            } catch {
+              // Fall through to error
+            }
+            reject(new Error("Invalid response from Google Drive"));
+          } else {
+            reject(
+              new Error(`Direct upload failed (HTTP ${xhr.status})`)
+            );
+          }
+        };
+
+        xhr.onerror = () => {
+          reject(new Error("Network error while uploading directly to Google Drive"));
+        };
+
+        xhr.send(file);
+      });
+    },
+    []
+  );
+
   const uploadFiles = useCallback(
     async (fileList: FileList | File[]) => {
       const files = Array.from(fileList);
@@ -149,25 +200,90 @@ export function RoomClient({ roomCode }: RoomClientProps) {
       }
 
       setIsUploading(true);
-      setUploadProgressText(
-        files.length === 1 ? files[0].name : `${files.length} files`
-      );
+      setUploadPercent(0);
 
       try {
-        const formData = new FormData();
-        files.forEach((f) => formData.append("files", f));
+        for (let idx = 0; idx < files.length; idx++) {
+          const file = files[idx];
+          const prefix =
+            files.length > 1 ? `(${idx + 1}/${files.length}) ` : "";
+          setUploadProgressText(`${prefix}${file.name}`);
+          setUploadPercent(0);
 
-        const res = await fetch(
-          `/api/rooms/${encodeURIComponent(roomCode)}/upload`,
-          {
-            method: "POST",
-            body: formData,
+          // Step 1: Request a Google Drive resumable upload URL from our server (< 1KB JSON)
+          const initRes = await fetch(
+            `/api/rooms/${encodeURIComponent(roomCode)}/upload/init`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                fileName: file.name,
+                mimeType: file.type || "application/octet-stream",
+                fileSize: file.size,
+              }),
+            }
+          );
+
+          if (!initRes.ok) {
+            const err = (await initRes.json().catch(() => ({}))) as {
+              error?: string;
+            };
+            throw new Error(err.error || t.uploadFailed);
           }
-        );
 
-        if (!res.ok) {
-          const err = (await res.json().catch(() => ({}))) as { error?: string };
-          throw new Error(err.error || t.uploadFailed);
+          const initData = (await initRes.json()) as {
+            storageProvider: "google-drive" | "local";
+            uploadUrl: string | null;
+          };
+
+          if (initData.storageProvider === "google-drive" && initData.uploadUrl) {
+            // Step 2: Upload file directly from browser -> Google Drive (bypasses Vercel 4.5MB limit!)
+            const driveFile = await uploadSingleFileDirect(
+              initData.uploadUrl,
+              file,
+              (pct) => setUploadPercent(pct)
+            );
+
+            // Step 3: Register uploaded file metadata in room store (< 1KB JSON)
+            const completeRes = await fetch(
+              `/api/rooms/${encodeURIComponent(roomCode)}/upload/complete`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  fileId: driveFile.id,
+                  fileName: file.name,
+                  fileSize: file.size,
+                  mimeType: file.type || "application/octet-stream",
+                }),
+              }
+            );
+
+            if (!completeRes.ok) {
+              const err = (await completeRes.json().catch(() => ({}))) as {
+                error?: string;
+              };
+              throw new Error(err.error || t.uploadFailed);
+            }
+          } else {
+            // Local dev fallback (when Google Drive env vars are not configured)
+            const formData = new FormData();
+            formData.append("files", file);
+            const res = await fetch(
+              `/api/rooms/${encodeURIComponent(roomCode)}/upload`,
+              {
+                method: "POST",
+                body: formData,
+              }
+            );
+            if (!res.ok) {
+              const err = (await res.json().catch(() => ({}))) as {
+                error?: string;
+              };
+              throw new Error(err.error || t.uploadFailed);
+            }
+            setUploadPercent(100);
+          }
         }
 
         await fetchItems();
@@ -176,12 +292,20 @@ export function RoomClient({ roomCode }: RoomClientProps) {
       } finally {
         setIsUploading(false);
         setUploadProgressText("");
+        setUploadPercent(0);
         if (fileInputRef.current) {
           fileInputRef.current.value = "";
         }
       }
     },
-    [fetchItems, roomCode, showError, t.fileTooLarge, t.uploadFailed]
+    [
+      fetchItems,
+      roomCode,
+      showError,
+      t.fileTooLarge,
+      t.uploadFailed,
+      uploadSingleFileDirect,
+    ]
   );
 
   // Full-Page Drag Overlay listeners
@@ -561,19 +685,25 @@ export function RoomClient({ roomCode }: RoomClientProps) {
               />
 
               {isUploading ? (
-                <div className="flex flex-col items-center gap-2.5">
+                <div className="flex flex-col items-center gap-2.5 w-full max-w-xs">
                   <Loader2
-                    className="w-10 h-10 animate-spin"
+                    className="w-9 h-9 animate-spin"
                     style={{ color: "var(--accent-from)" }}
                   />
                   <p className="text-sm font-semibold text-theme-primary">
-                    {t.uploadingFiles}
+                    {t.uploadingFiles} {uploadPercent > 0 ? `${uploadPercent}%` : ""}
                   </p>
                   {uploadProgressText && (
-                    <p className="text-xs text-theme-accent max-w-xs truncate">
+                    <p className="text-xs text-theme-accent w-full truncate">
                       {uploadProgressText}
                     </p>
                   )}
+                  <div className="w-full h-2 rounded-full overflow-hidden bg-slate-200/60 dark:bg-slate-700/60">
+                    <div
+                      className="h-full rounded-full transition-all duration-150 btn-primary-gradient"
+                      style={{ width: `${Math.max(8, uploadPercent)}%` }}
+                    />
+                  </div>
                 </div>
               ) : (
                 <>
